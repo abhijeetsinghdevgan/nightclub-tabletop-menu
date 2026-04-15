@@ -1,0 +1,628 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+
+  .menu-root {
+    background: #0d0d14;
+    min-height: 600px;
+    padding: 0;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    color: #e8e4f0;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 14px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+    background: #0d0d14;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .venue-name {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #e8c97a;
+  }
+
+  .venue-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .cart-btn {
+    background: rgba(232,201,122,0.12);
+    border: 0.5px solid rgba(232,201,122,0.35);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #e8c97a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cart-btn:hover { background: rgba(232,201,122,0.2); }
+
+  .cart-count {
+    background: #e8c97a;
+    color: #0d0d14;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .categories {
+    display: flex;
+    gap: 6px;
+    padding: 14px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 0.5px solid rgba(255,255,255,0.06);
+  }
+
+  .categories::-webkit-scrollbar { display: none; }
+
+  .cat-tab {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    border: 0.5px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.5);
+    background: transparent;
+    transition: all 0.15s;
+  }
+
+  .cat-tab.active {
+    background: rgba(232,201,122,0.15);
+    border-color: rgba(232,201,122,0.5);
+    color: #e8c97a;
+  }
+
+  .cat-tab:hover:not(.active) {
+    border-color: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.75);
+  }
+
+  .section-header {
+    padding: 20px 24px 10px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 0 24px 20px;
+  }
+
+  .item-card {
+    background: rgba(255,255,255,0.04);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .item-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(232,201,122,0.25);
+  }
+
+  .item-card.in-cart {
+    border-color: rgba(232,201,122,0.5);
+  }
+
+  .item-icon {
+    font-size: 26px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .item-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e8e4f0;
+    margin-bottom: 4px;
+  }
+
+  .item-desc {
+    font-size: 11px;
+    color: rgba(255,255,255,0.38);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    min-height: 32px;
+  }
+
+  .item-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .item-price {
+    font-size: 15px;
+    font-weight: 500;
+    color: #e8c97a;
+  }
+
+  .add-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(232,201,122,0.12);
+    border: 0.5px solid rgba(232,201,122,0.4);
+    color: #e8c97a;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: all 0.12s;
+  }
+
+  .add-btn:hover { background: rgba(232,201,122,0.25); }
+
+  .qty-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qty-ctrl button {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(232,201,122,0.15);
+    border: 0.5px solid rgba(232,201,122,0.4);
+    color: #e8c97a;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qty-ctrl span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8c97a;
+    min-width: 16px;
+    text-align: center;
+  }
+
+  .badge-new {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(100,180,120,0.18);
+    border: 0.5px solid rgba(100,180,120,0.4);
+    color: #7fd8a0;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .badge-hot {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(220,90,60,0.15);
+    border: 0.5px solid rgba(220,90,60,0.35);
+    color: #f0836a;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .cart-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(13,13,20,0.96);
+    z-index: 20;
+    flex-direction: column;
+    border-radius: var(--border-radius-lg);
+  }
+
+  .cart-overlay.open { display: flex; }
+
+  .cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  }
+
+  .cart-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #e8e4f0;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  .close-btn:hover { color: #e8e4f0; }
+
+  .cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+  }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid rgba(255,255,255,0.06);
+  }
+
+  .cart-row-icon { font-size: 20px; min-width: 28px; }
+
+  .cart-row-name {
+    flex: 1;
+    font-size: 13px;
+    color: #e8e4f0;
+  }
+
+  .cart-row-qty {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .cart-row-price {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8c97a;
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .cart-footer {
+    padding: 16px 24px;
+    border-top: 0.5px solid rgba(255,255,255,0.08);
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .total-label { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+  .total-amount {
+    font-size: 20px;
+    font-weight: 500;
+    color: #e8c97a;
+  }
+
+  .order-btn {
+    width: 100%;
+    padding: 13px;
+    background: #e8c97a;
+    color: #0d0d14;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  .order-btn:hover { background: #f0d88e; }
+
+  .empty-cart {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.25);
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .menu-body {
+    max-height: 520px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+  }
+
+  .toast {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(40,40,55,0.95);
+    border: 0.5px solid rgba(232,201,122,0.3);
+    color: #e8c97a;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 30;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+
+<h2 class="sr-only">Velvet Underground Nightclub — touchscreen tabletop ordering menu with categories and cart</h2>
+
+<div class="menu-root" id="menuRoot" style="position:relative;">
+
+  <div class="top-bar">
+    <div>
+      <div class="venue-name">VELVET</div>
+      <div class="venue-sub">Table 12 · Touchscreen Order</div>
+    </div>
+    <button class="cart-btn" onclick="openCart()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#e8c97a" stroke-width="1.5"><circle cx="5" cy="12" r="1"/><circle cx="11" cy="12" r="1"/><path d="M1 1h2l1.5 7h7l1-5H4"/></svg>
+      Cart
+      <div class="cart-count" id="cartCount">0</div>
+    </button>
+  </div>
+
+  <div class="categories">
+    <button class="cat-tab active" onclick="selectCat('cocktails',this)">Cocktails</button>
+    <button class="cat-tab" onclick="selectCat('shots',this)">Shots</button>
+    <button class="cat-tab" onclick="selectCat('mocktails',this)">Mocktails</button>
+    <button class="cat-tab" onclick="selectCat('bottles',this)">Bottles</button>
+    <button class="cat-tab" onclick="selectCat('bites',this)">Late Bites</button>
+    <button class="cat-tab" onclick="selectCat('desserts',this)">Desserts</button>
+  </div>
+
+  <div class="menu-body" id="menuBody"></div>
+
+  <div class="cart-overlay" id="cartOverlay">
+    <div class="cart-header">
+      <div class="cart-title">Your Order</div>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="empty-cart">
+        <span style="font-size:28px;">🛒</span>
+        Nothing added yet
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="total-row">
+        <span class="total-label">Total</span>
+        <span class="total-amount" id="cartTotal">$0</span>
+      </div>
+      <button class="order-btn" onclick="placeOrder()">Send to Bar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const MENU = {
+  cocktails: {
+    label: "Signature Cocktails",
+    items: [
+      { id:"c1", icon:"🍸", name:"Midnight Martini", desc:"Vodka, elderflower, lychee, silver dust", price:16, badge:"hot" },
+      { id:"c2", icon:"🥂", name:"Rose Negroni", desc:"Gin, Campari, rosé vermouth, dried rose", price:15 },
+      { id:"c3", icon:"🍹", name:"Velvet Sour", desc:"Bourbon, blackcurrant, lemon, egg white foam", price:15, badge:"hot" },
+      { id:"c4", icon:"🧊", name:"Arctic Mule", desc:"Vodka, yuzu, ginger beer, frozen basil", price:14 },
+      { id:"c5", icon:"🌙", name:"Dark Matter", desc:"Dark rum, activated charcoal syrup, lime, cola", price:14, badge:"new" },
+      { id:"c6", icon:"🍋", name:"Citrus Smash", desc:"Tequila blanco, blood orange, tajín rim, mint", price:14 },
+    ]
+  },
+  shots: {
+    label: "Shots & Shooters",
+    items: [
+      { id:"s1", icon:"🥃", name:"Patron Silver", desc:"Premium tequila, lime & salt", price:9 },
+      { id:"s2", icon:"🔴", name:"Cherry Bomb", desc:"Cherry vodka, grenadine, popping candy rim", price:8, badge:"hot" },
+      { id:"s3", icon:"💚", name:"Green Fairy", desc:"Absinthe, anise, sugar cube", price:10 },
+      { id:"s4", icon:"🟡", name:"Golden Ticket", desc:"Goldschläger, butterscotch schnapps", price:9, badge:"new" },
+    ]
+  },
+  mocktails: {
+    label: "Mocktails & Zero",
+    items: [
+      { id:"m1", icon:"🍑", name:"Peach Fizz", desc:"Peach nectar, elderflower, soda, rosemary", price:10 },
+      { id:"m2", icon:"🌺", name:"Hibiscus Spritz", desc:"Hibiscus tea, pomegranate, blood orange soda", price:10, badge:"new" },
+      { id:"m3", icon:"🟢", name:"Garden Press", desc:"Cucumber, mint, apple, activated charcoal ice", price:11 },
+      { id:"m4", icon:"🫐", name:"Berry Bliss", desc:"Blueberry, lavender syrup, lime, tonic", price:10 },
+    ]
+  },
+  bottles: {
+    label: "Bottle Service",
+    items: [
+      { id:"b1", icon:"🍾", name:"Grey Goose 1L", desc:"Premium French vodka, 6 mixers, ice bucket", price:180 },
+      { id:"b2", icon:"🥃", name:"Hendrick's Gin 1L", desc:"Scottish gin, tonic, garnish platter", price:160 },
+      { id:"b3", icon:"✨", name:"Dom Pérignon", desc:"750ml vintage champagne, flutes, sparkler", price:320, badge:"hot" },
+      { id:"b4", icon:"🌊", name:"Patron XO 1L", desc:"Aged tequila, lime, salt, sangrita", price:195, badge:"new" },
+    ]
+  },
+  bites: {
+    label: "Late Night Bites",
+    items: [
+      { id:"f1", icon:"🍟", name:"Truffle Fries", desc:"Double-fried, truffle oil, parmesan, herb aioli", price:14 },
+      { id:"f2", icon:"🌮", name:"Wagyu Sliders ×3", desc:"Wagyu beef, gruyere, caramelised onion, brioche", price:22, badge:"hot" },
+      { id:"f3", icon:"🦑", name:"Crispy Calamari", desc:"Lemon zest, chilli flakes, sriracha mayo", price:16 },
+      { id:"f4", icon:"🫕", name:"Cheese Fondue", desc:"Gruyere & emmental, truffle honey, baguette bites", price:24, badge:"new" },
+      { id:"f5", icon:"🥗", name:"Caesar Bites", desc:"Gem lettuce cups, anchovy crouton, parmesan snow", price:13 },
+    ]
+  },
+  desserts: {
+    label: "Sweet Endings",
+    items: [
+      { id:"d1", icon:"🍫", name:"Lava Fondant", desc:"Dark chocolate, salted caramel, vanilla bean ice cream", price:13, badge:"hot" },
+      { id:"d2", icon:"🍓", name:"Berry Pavlova", desc:"Meringue, Chantilly, seasonal berries, passion coulis", price:12 },
+      { id:"d3", icon:"🧁", name:"Cotton Candy Cloud", desc:"Spun sugar tower, raspberry centre, edible glitter", price:14, badge:"new" },
+    ]
+  }
+};
+
+const cart = {};
+
+function renderMenu(cat) {
+  const section = MENU[cat];
+  const body = document.getElementById('menuBody');
+  let html = `<div class="section-header">${section.label}</div><div class="items-grid">`;
+  for (const item of section.items) {
+    const qty = cart[item.id]?.qty || 0;
+    const inCart = qty > 0;
+    html += `<div class="item-card${inCart?' in-cart':''}" id="card-${item.id}">`;
+    if (item.badge === 'new') html += `<div class="badge-new">New</div>`;
+    if (item.badge === 'hot') html += `<div class="badge-hot">Popular</div>`;
+    html += `<span class="item-icon">${item.icon}</span>`;
+    html += `<div class="item-name">${item.name}</div>`;
+    html += `<div class="item-desc">${item.desc}</div>`;
+    html += `<div class="item-footer">`;
+    html += `<span class="item-price">$${item.price}</span>`;
+    if (qty === 0) {
+      html += `<button class="add-btn" onclick="addItem('${item.id}','${cat}')">+</button>`;
+    } else {
+      html += `<div class="qty-ctrl">
+        <button onclick="removeItem('${item.id}','${cat}')">−</button>
+        <span>${qty}</span>
+        <button onclick="addItem('${item.id}','${cat}')">+</button>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  html += '</div>';
+  body.innerHTML = html;
+}
+
+function findItem(id) {
+  for (const cat of Object.values(MENU)) {
+    for (const item of cat.items) {
+      if (item.id === id) return item;
+    }
+  }
+}
+
+function addItem(id, cat) {
+  const item = findItem(id);
+  if (!cart[id]) cart[id] = { item, qty: 0 };
+  cart[id].qty++;
+  updateCartCount();
+  renderMenu(cat || currentCat);
+  showToast(`${item.icon} Added to order`);
+}
+
+function removeItem(id, cat) {
+  if (!cart[id]) return;
+  cart[id].qty--;
+  if (cart[id].qty <= 0) delete cart[id];
+  updateCartCount();
+  renderMenu(cat || currentCat);
+}
+
+function updateCartCount() {
+  const total = Object.values(cart).reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function openCart() {
+  const overlay = document.getElementById('cartOverlay');
+  overlay.classList.add('open');
+  renderCart();
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  const entries = Object.values(cart).filter(c=>c.qty>0);
+  if (entries.length === 0) {
+    container.innerHTML = `<div class="empty-cart"><span style="font-size:28px">🛒</span>Nothing added yet</div>`;
+    footer.style.display = 'none';
+    return;
+  }
+  let html = '';
+  let total = 0;
+  for (const {item, qty} of entries) {
+    const subtotal = item.price * qty;
+    total += subtotal;
+    html += `<div class="cart-row">
+      <span class="cart-row-icon">${item.icon}</span>
+      <span class="cart-row-name">${item.name}</span>
+      <span class="cart-row-qty">×${qty}</span>
+      <span class="cart-row-price">$${subtotal}</span>
+    </div>`;
+  }
+  container.innerHTML = html;
+  document.getElementById('cartTotal').textContent = `$${total}`;
+  footer.style.display = 'block';
+}
+
+function placeOrder() {
+  const total = Object.values(cart).reduce((s,c)=>s+(c.item.price*c.qty),0);
+  closeCart();
+  for (const k of Object.keys(cart)) delete cart[k];
+  updateCartCount();
+  renderMenu(currentCat);
+  showToast('Order sent to bar! 🎉');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+let currentCat = 'cocktails';
+function selectCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(cat);
+}
+
+renderMenu('cocktails');
+</script>
